@@ -1,0 +1,134 @@
+--// Chrome Hub 👑 V24 ELITE (BLACK UI)
+
+local MAIN_URL = "https://raw.githubusercontent.com/nasirshealey-droid/67/main/67"
+local KEY = "67"
+local KEY_FILE = "chrome_key.txt"
+
+local CoreGui = game:GetService("CoreGui")
+
+-- REMOVE OLD
+if CoreGui:FindFirstChild("ChromeHub") then
+    CoreGui.ChromeHub:Destroy()
+end
+
+local gui = Instance.new("ScreenGui", CoreGui)
+gui.Name = "ChromeHub"
+
+--========================
+-- LOAD FUNCTION
+--========================
+local function loadMain()
+    local success, err = pcall(function()
+
+        local src = game:HttpGet(MAIN_URL)
+
+        if not src or #src < 10 then
+            error("Script failed / empty")
+        end
+
+        -- NAME FIX
+        src = src:gsub("Roudolph2Tuff", "Chrome Hub")
+        src = src:gsub("Roxy Hub", "Chrome Hub")
+        src = src:gsub("Roudolph", "Chrome")
+
+        -- 🌈 RGB AFTER LOAD (ONLY BUTTONS)
+        src = src .. [[
+        task.spawn(function()
+            task.wait(2)
+            local CoreGui = game:GetService("CoreGui")
+
+            for _,v in pairs(CoreGui:GetDescendants()) do
+                if v:IsA("TextButton") then
+                    task.spawn(function()
+                        local h = 0
+                        while v.Parent do
+                            h = (h + 0.01) % 1
+                            v.BackgroundColor3 = Color3.fromHSV(h,1,1)
+                            task.wait(0.05)
+                        end
+                    end)
+                end
+            end
+        end)
+        ]]
+
+        loadstring(src)()
+
+    end)
+
+    if not success then
+        warn("LOAD ERROR:", err)
+    end
+end
+
+--========================
+-- CHECK SAVED KEY
+--========================
+local savedKey = nil
+pcall(function()
+    if isfile and readfile then
+        if isfile(KEY_FILE) then
+            savedKey = readfile(KEY_FILE)
+        end
+    end
+end)
+
+--========================
+-- KEY SYSTEM UI (BLACK)
+--========================
+if savedKey ~= KEY then
+
+    local frame = Instance.new("Frame", gui)
+    frame.Size = UDim2.new(0,350,0,200)
+    frame.Position = UDim2.new(0.5,-175,0.5,-100)
+    frame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+    frame.BackgroundTransparency = 0.1
+    Instance.new("UICorner", frame)
+
+    local title = Instance.new("TextLabel", frame)
+    title.Size = UDim2.new(1,0,0,40)
+    title.Text = "Chrome Hub Key System 👑"
+    title.TextScaled = true
+    title.BackgroundTransparency = 1
+    title.TextColor3 = Color3.new(1,1,1)
+
+    local box = Instance.new("TextBox", frame)
+    box.Size = UDim2.new(0.8,0,0,40)
+    box.Position = UDim2.new(0.1,0,0.4,0)
+    box.PlaceholderText = "Enter Key..."
+    box.Text = ""
+    box.TextScaled = true
+    box.BackgroundColor3 = Color3.fromRGB(0,0,0)
+    box.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", box)
+
+    local submit = Instance.new("TextButton", frame)
+    submit.Size = UDim2.new(0.5,0,0,40)
+    submit.Position = UDim2.new(0.25,0,0.7,0)
+    submit.Text = "Unlock"
+    submit.TextScaled = true
+    submit.BackgroundColor3 = Color3.fromRGB(0,0,0)
+    submit.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", submit)
+
+    submit.MouseButton1Click:Connect(function()
+        if box.Text == KEY then
+
+            -- SAVE KEY
+            pcall(function()
+                if writefile then
+                    writefile(KEY_FILE, KEY)
+                end
+            end)
+
+            frame:Destroy()
+            loadMain()
+
+        else
+            box.Text = "Wrong Key"
+        end
+    end)
+
+else
+    loadMain()
+end
